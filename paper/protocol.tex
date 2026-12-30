@@ -1,0 +1,59 @@
+\section{Training and matching details for Dash}
+\label{app:training}
+\paragraph{Predictors.}
+Use $10\times10$ wall and player images. The separate-output CNN uses the grid architecture with eight player residual outputs. FiLM uses two $3\times3$ convolutional layers with 12 and 16 channels. Per-command scales and shifts act on the 16 features before a ReLU and shared scalar readout per pixel. Both use a $25$--$32$--$8$ decoder of the local predicted change. Use 1,000 training layouts, batch size 32, Adam at 0.003, summed pixel squared error and unit weight on squared decoder error. The CNN uses 2,000 updates for each of seeds 1601--1612, FiLM 1,000 for 1801--1812. Each original seed pairs initializations and minibatches. Both stopped and recovery train the decoder. Only recovery propagates the auxiliary gradient into the predictor.
+
+\paragraph{Outcome supervision.}
+For a class of size $m$ use target $1/m$ on each member and zero elsewhere. Under uniform sampling this is the posterior given the true effect. The shuffled arm retains $1/m$ on the issued command and places the rest equally on $m-1$ randomly chosen other commands, fixed by example and seed. The two-command comparison uses 256 fresh layouts with 1,758 goals and 568 equivalent moving pairs. Table~\ref{tab:training} gives all six planned contrasts. Few fits have failures, so the paired $t$ approximation for planning is particularly uncertain. One recovery seed contributed 148 of 190 vulnerable hits. The data do not isolate forecast separation as the mediator.
+
+\begin{table}[ht]
+\centering\small
+\caption{Two-command CNN training comparison. Separation is squared Euclidean distance per equivalent moving pair. Possible changes count trials that admit both a hit and a miss, in percentage points. Intervals use 12 paired seeds and Bonferroni family coverage of 95\% under the model.}
+\label{tab:training}
+\begin{tabular}{lrr}
+\toprule
+Contrast & Separation & Possible changes\\
+\midrule
+Recovery minus stopped & $0.1030\ [0.0183,0.1878]$ & $1.81\ [-1.94,5.55]$\\
+Recovery minus outcome & $0.0781\ [0.0001,0.1561]$ & $1.46\ [-1.45,4.37]$\\
+Shuffled minus outcome & $0.0092\ [-0.0194,0.0378]$ & $0.03\ [-0.04,0.09]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Other failed and positive checks.}
+A separate two-command transfer test of the scoring penalty on 12 earlier CNN fits used weight 8 and 512 calibration layouts. It missed 30 times versus 22 for calibration in 11,124 trials. The penalty's worst case gave 11,051 hits against 11,115 for pooled calibration, failing even the aggregate requirement. On the first three-command CNN panel the fixed step rule gained 151 recovery hits but dash preference lost 109. In the later FiLM comparison seven of 12 pairs showed more step-induced changes despite smaller separation. The planned tests there concerned the existence of a change and available room to improve. They did not test the direction of a training effect.
+
+\paragraph{Fresh sampling.}
+For the matched comparison draw independent wall indicators with probability 0.28, impose a solid perimeter and choose an open starting cell uniformly. Exclude 3,352 prior wall patterns and all previously accepted layouts up to rotations and reflections. Require two or more repeated moving paths and at least two goals at shortest distance exactly three. Use every such goal. With NumPy generator seeds 786421 and 786422, 568 validation draws and 563 test draws gave 128 eligible layouts each. The panels have 274 and 278 equivalent moving pairs. Match ties after the two objectives by lexicographically smallest ordered list of seed pairs. No test outcome entered the matching rule.
+
+\clearpage
+\subsection{Sensitivity of the matched comparison}
+The estimand for a fixed arm is the fraction of fit--goal trials with $Y'\ne Y$. Section~\ref{sec:matched} subtracts stopped from recovery after restricting both to their matched fits. The bootstrap uses generator seed 786423 and draws 128 layouts with replacement each time. It retains each sampled layout's multiplicity and all of its goals. Compute the proportion after pooling the retained trials, then subtract the two arms in the same draw. Report the 2.5th and 97.5th percentiles. The corresponding range for the test baseline gap is $[-2.43,0.47]$ points. It does not establish equivalence.
+
+Table~\ref{tab:threshold} examines dependence on the five-point threshold. For each allowed validation gap, enumerate maximum-cardinality assignments by dynamic programming on the next stopped fit and the subset of used recovery fits. A branch can skip a stopped fit or choose one unused recovery fit inside the threshold. Keep all branches with maximal pair count and propagate both extremes of the summed difference in change counts. This exploratory analysis relaxes the secondary objective of minimizing validation imbalance. The smaller thresholds can leave as few as three pairs. Results cannot describe fits outside the overlap.
+
+\begin{table}[ht]
+\centering\small
+\caption{FiLM step preference on the same 830 goals. Each range covers every largest matching at that validation threshold. The 5-point rule was fixed before the draws. The other thresholds were examined after viewing the test results.}
+\label{tab:threshold}
+\begin{tabular}{rrrrr}
+\toprule
+Allowed gap (points) & Pairs & Assignments & Extra changes & Difference (points)\\
+\midrule
+2 & 3 & 4 & 65--220 & 2.61--8.84\\
+3 & 5 & 8 & 109--297 & 2.63--7.16\\
+4 & 5 & 24 & 109--297 & 2.63--7.16\\
+5 & 8 & 4 & 394--404 & 5.93--6.08\\
+6 & 8 & 24 & 394--404 & 5.93--6.08\\
+7 & 8 & 32 & 394--404 & 5.93--6.08\\
+10 & 9 & 576 & 322--499 & 4.31--6.68\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducing and adapting the audit}
+\label{app:replay}
+For a new deterministic controller, log one node per state, goal and remaining horizon. Store one scalar per command after suffix minimization and one successor per physical class. Use full physical histories to assign class IDs in tie-priority order. Mark terminal nodes as successes or failures. Supply the resulting tree to the companion implementation. The output includes raw and pooled success, attainable extremes, minimum deletion counts and example removals. The optional rank test assumes strict order. If filtering changes how candidates are generated or recomputes their scores, rescore that controller directly and report its paired outcomes separately.
+
+The release has three levels of evidence. The grid files contain evaluated inputs, decoder parameters, certificates, constructions and independent numerical checks. The navigation release contains paired counts by fit and start, plus the ranks needed for the rescaling calculation. It supports recounting those outcomes but does not distribute the backbone or full training cache. The shared-layout experiment contains weights, menus, decisions and complete test trajectories, with a second implementation for checking scores. Replaying frozen predictors checks a computation. Establishing generality would require different environments and independently trained systems.

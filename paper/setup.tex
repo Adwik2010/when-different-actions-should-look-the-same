@@ -1,0 +1,25 @@
+\section{When do two commands give the same choice?}
+\label{sec:setup}
+At a real decision fix the goal, remaining time, physical state and controller history. Group commands only if executing them gives the same \emph{entire physical trace} and the same information for future control. We require equal duration, intermediate states and observations, rewards and costs of execution, termination flags and times, final state, next menu and controller memory. The grouping uses true dynamics. No predicted image is used to decide equivalence.
+
+\paragraph{A counterexample.}
+A robot can wait for two ticks or step onto a pressure plate and return. Its final image and elapsed time can match exactly. The plate may open a door outside the camera view, or a controller may remember the excursion. The next legal actions can then differ. Even two physically identical holds cease to qualify if the controller records the command name and later acts on it. In stochastic systems one paired rollout cannot establish equality of the relevant conditional laws. Our tests use deterministic simulators.
+
+\paragraph{Scoring and execution.}
+Let $A$ be a finite command menu partitioned into nonempty classes $A_j$. For horizon $H$ and a fixed visual goal $g$, one common score is
+\begin{equation}
+ c_a=\min_{a_2,\ldots,a_H} d\bigl(\widehat x_H(x,a,a_2,\ldots,a_H),g\bigr),
+ \qquad h_j=|A_j|^{-1}\sum_{a\in A_j}c_a .
+ \label{eq:score}
+\end{equation}
+The predictor rolls forward on its own outputs. Use the same imagined suffixes for every comparison. Compute all scores before any deletion. The raw planner executes a cheapest command. The pooled planner chooses a class of smallest $h_j$. A filter retains a nonempty subset of each class, then executes the cheapest survivor. Ties use a fixed class priority followed by command index. Replan from the next true observation. Averaging one-step predictions before search need not preserve $h_j$.
+
+\subsection{Relation to action recovery and equivalence}
+Redundancy measures, action masks and grouping already exploit shared outcomes \citep{baram,wang,zhong}. Removing a self-loop altogether can be useful. It also removes the ability to wait if that was the only way to do so. Here retaining every class is part of the experiment. State abstraction and value equivalence distinguish faithful prediction from preserving quantities needed by a planner \citep{li,grimm,proper}. Related diagnostics separate latent prediction quality from planning error \citep{min,vak}. We ask whether the same physical choice survives a change in the available command names.
+
+AD-WM trains action recovery on forecasts and discards the auxiliary heads at execution \citep{qiu}. ACID adds an inverse-dynamics cost during search \citep{seo}. A requirement that a repaired forecast still reveal the command is stronger than either simply discarding a head or measuring downstream success. We impose that requirement only in the controlled test.
+
+Closest to this study, \citet{lei} examines LeWM commands that clip to the same execution, candidate averaging, reranking and equivalence training. The reported navigation results give reason to doubt a general improvement from that training. We study in-bounds commands whose paths coincide through wall contact, characterize all representative deletions for fixed scores and evaluate a single goal-independent filter. We do not directly evaluate AD-WM or ACID.
+
+\paragraph{What the experiments identify.}
+The training comparison tests whether allowing an auxiliary loss to update the predictor changes the separation of forecasts for a common outcome. The deletion comparison tests a different intervention. Holding a fitted predictor fixed, it changes the commands available at execution. A link between these effects would require showing that separation itself mediates the change in success. Training can also alter the relative costs of distinct physical paths. We report both comparisons and test how their relationship changes with the choice of filter.

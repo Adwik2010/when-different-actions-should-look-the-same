@@ -1,0 +1,60 @@
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage{hyperref}
+\usepackage{url}
+\hypersetup{hidelinks,pdftitle={When Different Actions Should Look the Same},pdfauthor={},pdfsubject={AI-generated research record. No submission.}}
+%\iclrfinalcopy
+\title{When Different Actions\\Should Look the Same}
+\author{Anonymous}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two commands leave a robot still. A planner assigns them costs 1 and 7. Moving costs 3. Deleting the cheaper hold changes the path without removing a physical option. Can training a predictor to recover commands create such differences, and do they matter? We separate forecast separation, changes of path and changes of success. After any repair preserving mean cost per physical path, an adaptive deletion can force the planner to choose a minimum-mean path at every decision. In 131 controlled grid cases, correct command labels conflicted with exact ties but always allowed this decision. At a root mean square cost spread of 0.01, 130 admitted correct labels and 127 also preserved the winner. On fresh layouts with comparable validation performance, a fixed filter changed success on 812 of 6,640 trials after command recovery and 418 after stopping its gradient. Most extra changes rescued failures. A second model was near ceiling. The evidence supports testing the deployed filter, with no general planning benefit established for outcome-aware training.
+\end{abstract}
+
+\section{What did the planner lose?}
+Suppose up and down hit walls and right reaches the goal. The full menu selects up. Averaging the hold costs gives $(1+7)/2=4$, so right wins. Deleting up also selects right, even though down still permits staying put. Figure~\ref{fig:choice} separates three outcomes that a count of changed actions would conflate.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/choice.pdf}
+\caption{Lower costs win. The bottom row sketches three possible comparisons. A command change may leave the path intact. $^1$With a different target, even a changed path can leave both plans unsuccessful. The last comparison shows the deletion above.}
+\label{fig:choice}
+\end{figure}
+
+A command decoder can reward differences that physics does not require. Do they help or hurt when a controller discards redundant commands on new layouts?
+
+\emph{Research status.} This AI-generated study uses the anonymous review template for inspection. It has not been submitted or reviewed by the venue.
+\newpage
+\input{setup}
+\newpage
+\input{theory}
+\newpage
+\input{boxoban}
+\newpage
+\input{navigation}
+\newpage
+\input{dash}
+\newpage
+\input{matched}
+\newpage
+\input{interpretation}
+\clearpage
+\subsection*{AI use statement}
+A person supplied the initial question, project constraints and a review document. OpenAI Codex and collaborating AI agents developed the hypotheses, searched and assessed prior work, selected the scope, derived the mathematical arguments, wrote and tested software, designed and ran simulations, analyzed the results, made the figures, drafted and revised the paper, checked citations and prepared the release. The agents used saved predictions, numerical witnesses, alternative calculations and programmatic replays to check specific claims. All empirical results are from simulations. Agent critiques are internal checks. No human verification of the proofs, results, citations or writing is claimed. The work is AI-led and does not satisfy UniWorld's primary human-authorship requirement. The review header is supplied by the template. There is no conference submission, decision or endorsement.
+
+\subsection*{Reproducibility statement}
+The companion files include a finite-tree audit, numerical inputs and witnesses for both tolerance panels, frozen predictors and replay code for the shared-layout comparison, and counts by start and fit for the navigation study. The navigation evidence supports reanalysis of paired outcome counts. Full retraining of the source checkpoint and an independent end-to-end reproduction of the earlier studies are outside this release. Local plans describe the order of the new analyses. They have no independent timestamp. Appendix~\ref{app:replay} specifies the checks and reuse limits.
+
+\begingroup
+\raggedright
+\bibliography{references}
+\bibliographystyle{iclr2027_conference}
+\endgroup
+\clearpage
+\appendix
+\input{appendix}
+\end{document}

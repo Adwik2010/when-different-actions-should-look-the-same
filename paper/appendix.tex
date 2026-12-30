@@ -1,0 +1,65 @@
+\section{Numerical certificates for the grid experiment}
+\label{app:cert}
+\paragraph{Data and fitting.}
+Use unfiltered Boxoban layouts, standard pushes, four crates and no puzzle rewards or early stopping. Input channels are walls, player and crates. A convolutional network predicts the changes in the latter two channels for each action. Two $3\times3$ convolutions and two $1\times1$ convolutions have 16, 24, 16 and 8 outputs, with ReLU except at the end. A $50$--$32$--$4$ decoder sees only the $5\times5$ predicted change around the player, with out-of-bounds coordinates replaced by the upper-left wall cell. Use the sum of squared occupancy and one-hot label errors, averaged over examples and commands. Fit on 1,000 training layouts with Adam for 2,000 steps at 0.003 and batch size 32.
+
+Use 24 fits (seeds 501--524) on validation split 006 and 12 new fits (1001--1012) on split 007. Exclude wall symmetries across earlier splits, including 006 when drawing 007, and duplicates within panels. Use the first 128 eligible layouts for each panel with two or three blocked commands and a distance-two target. Breadth-first enumeration from each start gives 26,186 and 30,614 within-layout targets at depths 2--8. A layout--fit pair counts once regardless of its number of goals. The 406 replication pairs outside the controls supply no evidence of a conflict. Controls are separate construction tests. Their failures can reflect the numerical search.
+
+\paragraph{Exact exclusions.}
+For fixed $u_i$ in Section~\ref{sec:box}, the deviation of squared cost from the class mean is
+\[
+ e_{ig}=2u_i^\top(\mu-g)+\norm{u_i}^2-V .
+\]
+If every deviation vanishes, subtracting two goal equations forces each $u_i$ to be perpendicular to the span $D$ of goal differences. For two commands, centering fixes both squared radii at $V$, so the check strengthens $D$ to the span of $g-\mu$ over all goals. Relax the remaining constraints to $u_i\in F\cap D^\perp$, centering and total energy $E=mV$. The decoder has form $L\operatorname{ReLU}(Wq+b)+c$, absorbing the crop and observed state into the affine map. Define a label margin as a correct output minus one rival output. Correct classification with unique labels requires all such margins to be positive.
+
+A convex mixture of margins bounds their minimum above. For positive coefficients in this mixture use $\operatorname{ReLU}(t)\le (t+s)^2/(4s)$ for $s>0$. For negative coefficients use $\operatorname{ReLU}(t)\ge at$ with $0\le a\le1$. The first follows from $(t-s)^2\ge0$ for $t>0$ and nonnegativity otherwise. The second follows by cases. Such relaxations relate to neural network certification \citep{zhang}. In centered orthonormal coordinates $z$ the resulting upper bound is $b_0+r^\top z+z^\top Qz$. For any $\lambda\ge0$ such that $M=\lambda I-Q$ is positive definite,
+\[
+ b_0+r^\top z+z^\top Qz\le b_0+\lambda E+\tfrac14 r^\top M^{-1}r .
+\]
+Subtract the right side and complete the negative square about $M^{-1}r/2$. In the exact check, subtract the row mean from the linear coefficients. This leaves the linear term unchanged for centered deviations. Then drop the centering constraint for the rowwise square completions, which can only relax the bound. One verified negative value excludes correct labels under exact ties. Feasibility requires an actual table evaluated on the original decoder and all goals. Neither check assumes optimizer convergence.
+
+\paragraph{Checks.}
+We require label margins above $0.001$ for witnesses and a bound below $-0.001$ for exact exclusion. For every saved control we recompute the stated geometry, direct costs or decoder outputs as applicable, using tolerance $10^{-7}$. Independent reconstruction uses a singular-value cutoff of $10^{-8}$ for the exact null space. Calculations use double precision without interval arithmetic. Thus exclusions refer to numerical certificates with these thresholds. Compatible cases require a verified construction. Open cases remain unclassified.
+
+\clearpage
+\subsection{Relaxing equality and preserving a winner}
+Let $n$ be the number of goals. Let $A$ have orthonormal columns spanning the zero-sum subspace of $\mathbb R^m$ and $B$ have orthonormal columns spanning $F$. Express the matrix of deviations as $AXB^\top$, and stack rows of $X$ in $z$. For two commands the radii coincide by centering. With $G$ containing rows $(g-\mu)^\top B$ we obtain equality in the following bound. For three commands let $G$ have rows $(g-\bar g)^\top B$ instead, where $\bar g$ is the mean goal. Removing the mean across goals within each command cancels its squared radius and can only decrease the sum of squares. Hence
+\[
+ mn\eps^2=\sum_{i,g}e_{ig}^2\ \ge\ 4 z^\top Pz,\qquad P=I_{m-1}\otimes(G^\top G).
+\]
+For $\eta>0$, repeat the square completion on the full floor subspace with $M=\lambda I-Q+\eta P$. The bound $U=b_0+\lambda E+r^\top M^{-1}r/4$ now applies to the minimum margin minus $\eta z^\top Pz$. Thus nonnegative margins require
+\[
+ \eps^2\ \ge\ 4\max(0,-U-10^{-7})/(mn\eta)
+\]
+with a numerical cushion. Test 45 values of $\eta$ from $10^{-4}$ through $10^7$ by quarter decades. Bisect the multiplier for 35 steps and check each retained completion by Cholesky factorization.
+
+\paragraph{Constructive search.}
+Use constrained sequential quadratic programming to minimize ten times RMS spread at fixed energy, targeting margin 0.00101. Two starting controls get 135 iterations with function tolerance $10^{-10}$. For difficult cases additional interpolated starts get 180 iterations at $10^{-9}$. To restore winners optimize on the energy sphere by L-BFGS-B, penalizing signed gap below $2\cdot10^{-6}$ and label margin below 0.0013. Allow 350 iterations, function tolerance $10^{-19}$ and gradient tolerance $10^{-12}$. Directly verify signed gaps above $10^{-8}$ and the same geometry and label criteria as before. Thresholds were explored on the first panel, then repeated unchanged on the second. Exact exclusions on both panels were already known.
+
+\begin{table}[ht]
+\centering\small
+\caption{Tolerance sensitivity conditional on exact exclusion. Exclusions apply to both searches. Within either search, excluded, witnessed and open counts sum to the panel size. The joint search requires correct labels and all pooled winners at the indicated root mean square cost spread.}
+\label{tab:sweep}
+\begin{tabular}{lrrrrrr}
+\toprule
+Panel size & RMS limit & Excluded & Labels & Open & Joint & Joint open\\
+\midrule
+208 & 0.0001 & 144 & 19 & 45 & 19 & 45\\
+& 0.001 & 27 & 76 & 105 & 76 & 105\\
+& 0.01 & 0 & 203 & 5 & 203 & 5\\
+& 0.1 & 0 & 208 & 0 & 208 & 0\\
+\midrule
+131 & 0.0001 & 80 & 13 & 38 & 13 & 38\\
+& 0.001 & 22 & 46 & 63 & 46 & 63\\
+& 0.01 & 0 & 130 & 1 & 127 & 4\\
+& 0.1 & 0 & 131 & 0 & 131 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sweep} counts constructions at or below each limit. At 0.01, only 84 of the 130 replication label witnesses already kept every pooled winner. The joint search raised the count to 127. Across all 131 final joint tables the smallest signed gap exceeded $4.98\cdot10^{-7}$ and the smallest decoder margin exceeded 0.001001. Maximum mean-cost error was below $1.61\cdot10^{-14}$. Without the RMS limit, separate witnesses retained fractions 0.5, 0.9 and 0.99 in Equation~\ref{eq:gap} for 131, 124 and 64 cases. These are lower bounds on feasible counts.
+\clearpage
+\input{extensions}
+\clearpage
+\input{protocol}
+

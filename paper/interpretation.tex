@@ -1,0 +1,37 @@
+\section{Which conclusions survive a different comparison?}
+\label{sec:implications}
+The matched result answers a narrow question. A deterministic deletion chosen without the goal can change success even when the two training groups have similar baseline success. For FiLM the step filter raised the hit count by 546 under recovery and by 104 under stopped gradients. The additional sensitivity mainly helped. Three checks limit the interpretation.
+
+\paragraph{Compare the same successes and failures.}
+On the 3,425 matched FiLM trials that both full policies missed, the filter rescued 480 under recovery and 160 under stopped gradients. Of the 1,399 both hit, it lost 74 and 78 respectively. All eight recovery fits gained hits on balance. Physical trajectories changed on 3,405 recovery trials and 2,601 stopped trials. These subsets condition on the observed predictions. They demonstrate opportunities to rescue common failures but cannot identify the mechanism of a training effect.
+
+\paragraph{Change the rule.}
+Preferring the dash changed 523 recovery and 480 stopped outcomes, a difference of 0.65 points $[-0.26,1.52]$ under the same layout resampling. It \emph{lost} 105 hits on balance for recovery (209 rescues, 314 losses) and 188 for stopped gradients (146 rescues, 334 losses). Restrict deletion to equivalent \emph{moving} commands at the first decision alone. With all holds and all later commands available, step preference changed 403 versus 274 outcomes ($+1.94$ points), while dash preference changed 338 versus 418 ($-1.20$). The choice of representative can even reverse the ordering of predictors. The theorem imposes no common direction on these policies.
+
+\paragraph{Restore the original training pairs.}
+Table~\ref{tab:shared} compares all original seed pairs on the same test tasks. Recovery also changed success more often in both families without matching, but the baseline gaps returned. For FiLM the mean squared separation on equivalent moving forecasts was \emph{lower} with recovery among all fits (0.1760 versus 0.1937) and \emph{higher} after matching (0.2132 versus 0.1602). The two architectures used different training budgets. Sharing a panel controls the tasks but cannot isolate an architectural cause.
+
+\begin{table}[ht]
+\centering\small
+\caption{Same 830 test goals, all 12 original seed pairs. Each count is out of 9,960. Changes compare step preference with that model's own full menu. Matching retains only eight pairs in Table~\ref{tab:matched}.}
+\label{tab:shared}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Full-menu hits} & \multicolumn{2}{c}{Success changes}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Predictor & Stopped & Recovery & Stopped & Recovery\\
+\midrule
+CNN, 2,000 updates & 9,262 & 8,698 & 14 & 225\\
+FiLM, 1,000 updates & 4,662 & 2,506 & 622 & 1,065\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Implications for evaluation.}
+Record the full physical trace and the planner's memory before grouping commands. Freeze the scores after search. Report changes of path separately from the four paired outcomes under the intended filter. Use an adaptive deletion only to bound what is possible. Show baselines, omitted starts and the fits for which there is room to improve. The same audit can be run without a command decoder.
+
+\paragraph{Limits.}
+We selected layouts with frequent collisions and short deadlines. Waiting can never help on an exact shortest-path task. The results do not estimate sensitivity in everyday operation or show that outcome supervision fixes planning. A useful follow-up would hold the wall geometry fixed, vary the deadline and test a controller with enough time to recover from a hold.
+
+\paragraph{Conclusion.}
+Recovery training can create differences between forecasts for physically identical actions. Exact score ties can conflict with decoding a command even when a stable decision is feasible. At similar baseline success, the same trained models gained hits under one goal-independent filter and lost hits under another. For a proposed controller, the most informative check is to count both rescues and losses under its actual filter.

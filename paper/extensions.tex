@@ -1,0 +1,50 @@
+\section{Removal budgets and rank rescaling}
+\label{app:rank}
+\paragraph{How many deletions are needed?}
+At a fixed node $s$, let $r_j(s)$ be the zero-based rank of the first member of class $j$, or infinity if removing the preceding commands exhausts a rival class. Every earlier command must be removed. Keeping the rest is sufficient. In a finite decision tree the minimum total number of deletions needed for a miss is
+\[
+ D(s)=\min_j\{r_j(s)+D(s_j)\},\qquad D(\text{hit})=+\infty,\quad D(\text{miss})=0 .
+\]
+Here $s_j$ includes remaining time. Induction on the horizon proves the recursion because any feasible continuation begins by selecting one such class. Interchange the terminal values to compute the minimum for a hit. If the filter must be fixed before the start or must ignore the goal, these minima need not be jointly achievable.
+
+\paragraph{How far would class means need to move?}
+Allow each class mean to shift by at most $\delta$ independently at every node. Put $d_j=(h_j-\min_k h_k)/2$. Any class attaining the smallest modified mean has $d_j\le\delta$. By Theorem~1 an adversary can follow such choices. Conversely for any $\delta>d_j$, lower class $j$ by $\delta$, raise its rivals by $\delta$, and assign each command the modified mean of its class. This forces $j$. The infimum budget for guaranteed success under these unrestricted repairs is therefore
+\[
+ B(s)=\min_j\max\{d_j(s), B(s_j)\},\quad B(\text{hit})=0,\quad B(\text{miss})=+\infty .
+\]
+This bound allows singleton scores to move and ignores restrictions from a shared representation.
+
+\paragraph{If only order is meaningful.}
+A strictly increasing change of scale need not preserve the pooled policy. Assume strict command costs at this node. For $N$ commands let $F_j(r)$ be the fraction of class $j$ in the first $r$ ranks for $1\le r<N$. If $\gamma_r>0$ are the transformed adjacent gaps, telescoping gives $h_j=c_{\max}-F_j^\top\gamma$. Class $j$ can minimize the transformed mean exactly when the following system is feasible.
+\[
+ \gamma_r\ge1\quad\text{for all }r,\qquad (F_j-F_k)^\top\gamma\ge1\quad\text{for all }k\ne j .
+\]
+A tied winning class can be made strict by slightly lowering one of its costs while preserving the order. Then scale all gaps by a common positive factor. Conversely a feasible vector defines strictly increasing costs by cumulative summation. This linear separation has a connection to ordinal efficiency \citep{mclennan}. For example, under the order $A,B,A,B$, deleting the first command permits $B$ to win, but both sorted costs of $A$ beat their counterparts in $B$ on every increasing scale.
+
+\paragraph{Navigation calculation.}
+Permit a separate increasing transform at each goal and observed decision, followed by an arbitrary repair preserving the transformed means. A guaranteed hit requires a path of attainable mean winners by the theorem. Flattening each transformed class attains that path. Only full-menu misses rescuable by removal require explicit testing, since a sufficiently large first gap preserves the raw winner. Of 52 and 133 candidate calibration rescues on the original and additional panels, 52 and 116 admitted such a path. This allows 11,167 and 16,764 guaranteed hits against 11,307 and 16,799 worst-case penalty hits. Net advantages of 140 and 35 reverse to $-14$ and $-112$ under the most influential single-start omissions. This exploratory check leaves the failed robustness criterion unchanged.
+
+\clearpage
+\section{Navigation protocols and paired comparisons}
+\label{app:nav}
+\paragraph{Paths and data.}
+The TwoRoom predictor uses a 192-dimensional embedding. For each seed 701--712 add a zero-initialized linear residual to its prediction and fit it together with a $192$--$64$--$2$ inverse head on the difference between forecast and current embedding. Use Adam for 400 steps of 64 examples at 0.001. Training uses 48 contact and free starts at fixed door height 49. Cross seven normal velocity components $(0,0.25,0.5,0.75,1,-0.5,-1)$ oriented toward the wall with five tangential components $(-1,-0.5,0,0.5,1)$. Apply each for five ticks. Group by the full nominal trace, including motion after a possible success. Such a grouping can separate paths that would agree until early stopping. The first block never hits on these tasks.
+
+Original door heights are 62, 78, 146 and 162. The additional panel uses 54, 70, 90, 134, 154 and 170. For each door include starts on both sides near the opening and at the solid wall. Each near start supplies 138 goals. Each wall start supplies 46 except at 90 and 134, where it supplies 41. Use exact reachable endpoints and displaced targets. The model consumes its own predictions in lookahead, including the residual. At real decisions re-encode the actual observation. The fitted scorer affects only the ranking of plans.
+
+\paragraph{Score maps.}
+With $m_0$ the mean training target let
+\[
+ u(p)=[p-m_0,\norm{p-m_0}^2/\sqrt{192}],\qquad
+ q(g)=[-2(g-m_0),\sqrt{192}].
+\]
+Score by $u(p)M q(g)^\top$. The identity recovers squared distance up to a goal constant. Stack training forecast and true successor rows as $U,Y$. Let $H$ center within start, $P$ average within physical path, and $K=I-P$. With $\rho=\norm{HU}_F^2/193$, fit
+\[
+ \min_M\ \norm{H(UM-Y)}_F^2+\lambda\norm{KUM}_F^2+\rho\norm{M-I}_F^2 .
+\]
+The minimizer also solves the corresponding objective after multiplying each residual on the right by the common matrix of training queries transposed, by the normal equations. Calibration sets $\lambda=0$. The penalty sets $\lambda=34$. Both see true successor embeddings. Only the extra term uses the physical grouping.
+
+For imitation let $D=HU$. Fit $M=I+(D^\top D+a\rho I)^{-1}D^\top(PU-U)$. Assign the 12 ordered starting $y$ coordinates to folds by index modulo four, keeping all starts at one coordinate together. Fourfold validation prioritizes guaranteed pooled agreement, then ordinary agreement, then larger $a$ from $0.001,0.01,0.1,1,10,100$. All settings saturated the original 1,680 agreements, so each fit selected 100. Widening the validation goals after saturation selected 0.001. This exploratory variant raised hits to 11,325 but reduced guaranteed agreement to 11,136. It reuses the original evaluation panel.
+
+\paragraph{Other directions and uncertainty.}
+Compared with distance, the penalty reduced misses by 1.84 points $[1.38,2.30]$ and increased possible changes by 0.37 $[0.17,0.57]$. Together with Section~\ref{sec:nav}, these intervals use Bonferroni adjustment over four paired contrasts with 11 degrees of freedom. On the new panel the actual switch from calibration to penalty preserved 16,200 hits and 8,973 misses, rescued 635 misses and cost 448 hits. Possible changes numbered 173 and 176, respectively. Omitting one head gave worst-penalty minus pooled-calibration ranges of 113--147 hits on the first panel and 61--85 on the second. This measures dependence on head fitting, while the start omissions measure dependence on the task mix.

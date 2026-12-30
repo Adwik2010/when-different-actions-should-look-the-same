@@ -1,0 +1,21 @@
+\section{A fixed filter that a controller can actually use}
+\label{sec:dash}
+In Dash a step moves one cell and waits. A dash attempts two moves in the same direction. Both take two ticks. At a wall they can trace the same moving path or both stay still. Each of four directions offers both commands. \emph{Prefer step} deletes the dash whenever its step has the same path. \emph{Prefer dash} reverses this rule. Each keeps one hold per blocked direction. The filter knows local geometry and ignores goals, forecasts and scores. It acts only after scoring at each real decision.
+
+\paragraph{Does recovering a command induce spurious separation?}
+We compare an auxiliary decoder trained on detached image changes (stopped) with the same decoder allowed to update the predictor (recovery). Outcome supervision distributes label mass over truly equivalent commands. A shuffled control matches the mass on the true command and spreads the remainder over randomly chosen alternatives. The planner always uses squared terminal image distance.
+
+On a separate two-command panel of 1,758 goals, recovery increased mean squared separation of equivalent moving forecasts in all 12 convolutional model pairs, from 0.0122 to 0.1152 on average. Outcome supervision reduced it to 0.0371. The planned test required positive lower endpoints on all six contrasts of separation and possible changes. It failed. With simultaneous 95\% paired $t$ intervals over 12 seeds, possible changes under shuffled versus outcome labels differed by just 0.03 percentage points $[-0.04,0.09]$ (Appendix~\ref{app:training}). Less separation alone does not establish better planning.
+
+\paragraph{Two tests of step preference.}
+On fresh layouts keep goals exactly three commands away. Score all 512, 64 and 8 remaining sequences in turn, executing one command and observing the true image each time. A hit requires reaching the target on the third command. Each panel uses 128 layouts with at least two equivalent moving pairs at the start. Figure~\ref{fig:paths} shows two examples from the first test.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/removals.pdf}
+\caption{First recovery rescue and loss in fit and trial order. Blue is the start, gold the goal. Rings mark holds. Numbers are cell indices at command boundaries. Left, deleting a redundant upward dash lets a downward dash win. Right, deleting a rightward dash lets a hold win. Each pair retains all physical paths at the initial choice.}
+\label{fig:paths}
+\end{figure}
+
+The first test required changed success on a majority of 12 recovery fits even after dropping any one layout. Only five passed on 846 goals. All seven others were perfect. Step preference changed 1,132 trajectories but just 243 successes (197 rescues, 46 losses). The criterion failed.
+
+We next used a shared command-conditioned predictor (FiLM, \citealt{film}), shorter training and 914 new goals. Eight of 12 recovery fits hit 10--95\% of targets, four were below 10\%. All 12 changed success under step preference after every one-layout omission. Both new majority criteria passed. Leaving out one fit gave a net gain of 639--755 hits, leaving out one layout 735--770. Yet recovery started with only \textbf{2,677 full hits versus 4,970} for stopped gradients in 10,968 trials. Its 1,010 rescues and 248 losses versus 406 and 246 could partly reflect the extra room to improve. We therefore matched on separate validation layouts before another test.

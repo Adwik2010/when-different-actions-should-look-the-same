@@ -1,0 +1,34 @@
+\section{Does the filter matter at comparable baseline success?}
+\label{sec:matched}
+We froze both families of predictors. Within each family we fixed architecture, training data, budget and planning code. We scored the full menu on 909 goals from 128 fresh validation layouts. We matched stopped to recovery fits without replacement within five percentage points of validation success. We maximized pair count and then minimized total absolute differences. We froze the matches before drawing the shared 128-layout test set (830 goals). Eight of 12 pairs per family could be formed. All eight FiLM matches and six CNN matches crossed seeds. Each test goal receives equal weight, with 2--16 goals per layout. Matching on post-training performance selects a subset of the fits.
+
+\begin{table}[ht]
+\centering\small
+\caption{Paired outcomes for the same step preference on new test layouts. Each row contains $8\times830=6{,}640$ trials. A change is a rescue or a loss relative to that row's full menu.}
+\label{tab:matched}
+\begin{tabular}{llrrrrr}
+\toprule
+Predictor & Training & Hit stays & Hit lost & Miss rescued & Miss stays & Changes\\
+\midrule
+CNN & Stopped & 6,640 & 0 & 0 & 0 & 0\\
+& Recovery & 6,630 & 7 & 0 & 3 & 7\\
+FiLM & Stopped & 2,182 & 157 & 261 & 4,040 & 418\\
+& Recovery & 2,142 & 133 & 679 & 3,686 & 812\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Similar accuracy, different responses.}
+Table~\ref{tab:matched} shows why the answer depends on the predictor. Matched FiLM validation success was 34.86\% stopped and 33.90\% recovery. Test success was 35.23\% and 34.26\%. Mean absolute test imbalance was 3.46 points, with six pairs still within five points and a maximum of 7.35. Step preference changed 6.30\% and 12.23\% of outcomes. The 5.93-point difference amounts to 418 extra rescues offset by 24 fewer losses. The matched CNN comparison was at ceiling. A single recovery fit accounted for all seven losses.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.97\linewidth]{figures/pairs.pdf}
+\caption{Eight validation-matched FiLM pairs on the same 830 goals. Open circles show stopped gradients and diamonds show recovery. Each line joins one pair. A changed success includes either direction.}
+\label{fig:pairs}
+\end{figure}
+
+\paragraph{How much depends on individual fits?}
+In Figure~\ref{fig:pairs} six pairs show more changes with recovery and two show fewer. Omitting one pair leaves a difference of 4.51--7.25 points. Dropping every match involving one original seed gives 4.68--7.73. Omitting one layout gives 5.82--6.05. In 10,000 bootstrap resamples of whole layouts the central 95\% range is 4.93--6.97 points. Draws retain all goals, fits and policies together. This describes layout variation conditional on the eight selected pairs. It omits uncertainty about training and rematching.
+
+\paragraph{Sensitivity to the match.}
+Weighting layouts equally gives 5.22 points, with 96 positive layouts, 12 ties and 20 negative. In an exploratory check, all four maximum-size assignments within the five-point threshold gave differences from 5.93 to 6.08 points, even without minimizing imbalance. Appendix~\ref{app:training} examines tighter thresholds.

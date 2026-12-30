@@ -1,0 +1,26 @@
+\section{Which decision can a repair protect?}
+\label{sec:theory}
+A repair assigns new scores $\tilde c_a$ to the original menu. It preserves each class mean if $\sum_{a\in A_j}\tilde c_a=|A_j|h_j$ for every $j$. This allows arbitrary scalar changes within classes. At a real decision an adversary sees the repaired scores and may retain any nonempty subset of each class. The adversary may choose again after observing the next state.
+
+\paragraph{Theorem 1 (unavoidable mean-cost policy).}
+In a finite deterministic decision tree satisfying Section~\ref{sec:setup}, any repair preserving these means at every node admits a sequence of deletions realizing the entire pooled physical trajectory. For a loss $L$ depending only on that trajectory, the smallest worst-case loss attainable by unrestricted mean-preserving scores is exactly $L$ on the pooled trajectory.
+
+\paragraph{Proof.}
+At the root let $j$ be the preferred minimum-mean class. Keep one cheapest repaired member of $j$ and one most expensive repaired member of each rival $k$. Then
+\[
+ \min_{a\in A_j}\tilde c_a \ \le\ h_j\ \le\ h_k\ \le\ \max_{a\in A_k}\tilde c_a .
+\]
+If the surviving commands tie for first, all intervening inequalities are equalities and the original class priority favors $j$. Execution yields the pooled successor including controller state. Repeating the construction along that branch proves the lower bound for any physical loss. For equality, assign every command its original class mean before deletion. Every allowed subset then gives the pooled trajectory. \hfill$\square$
+
+The proof also permits different adversaries for different goals. The example in Figure~\ref{fig:choice} shows why preserving the raw path against all deletions can be impossible. If it ever disagrees with the pooled path, some admissible deletion defeats it. The proof says nothing about how often one chosen filter does so.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/scope.pdf}
+\caption{Three distinct experiments. The oracle in the proof can set arbitrary scalar scores. The first experiment below adds a decoder and geometric constraints. The other two test actual policies.}
+\label{fig:scope}
+\end{figure}
+
+\paragraph{What a controller designer can measure.}
+Figure~\ref{fig:scope} separates feasibility from implementation. For a fixed scorer, sort commands by the complete priority order. To make class $j$ win, delete everything before its first member. This is minimal, and impossible if that prefix exhausts another class. Propagating the reachable choices through the true tree enumerates possible hits and misses. Appendix~\ref{app:rank} extends the calculation to deletion budgets and changes of scale.
+
+For a \emph{fixed} filter use paired binary successes $Y$ on the full menu and $Y'$ after filtering. A rescue has $(Y,Y')=(0,1)$ and a loss $(1,0)$. The fraction changed is the sum of their rates. Net gain is their difference. A policy that changes many outcomes can be beneficial. A large worst-case change count alone cannot tell us which filter to deploy.

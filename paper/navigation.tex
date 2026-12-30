@@ -1,0 +1,38 @@
+\section{Can one learned score replace the oracle?}
+\label{sec:nav}
+Of 106 possible outcome changes under a navigation penalty, \textbf{88 could rescue misses and 18 could lose hits}. Table~\ref{tab:nav} contrasts what different deletions could do with the actual effect of changing scorers.
+
+\begin{table}[ht]
+\centering\small
+\caption{TwoRoom. Each row partitions 17,664 trials (1,472 tasks by 12 heads). In the first three rows a hit or miss stays if every allowed deletion preserves it. The last row uses both full menus.}
+\label{tab:nav}
+\begin{tabular}{lrrrr}
+\toprule
+Comparison & Hit stays & Hit lost & Miss rescued & Miss stays\\
+\midrule
+Distance, possible changes & 10,987 & 13 & 28 & 6,636\\
+Calibration, possible changes & 11,114 & 1 & 52 & 6,497\\
+Penalty, possible changes & 11,307 & 18 & 88 & 6,251\\
+\midrule
+Calibration to penalty, actual & 10,822 & 293 & 503 & 6,046\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Protocol.}
+Freeze a LeWM visual model \citep{maes}, fit 12 residual heads and test 16 starts across four door positions. At contact, different legal velocities can produce identical paths for five simulator ticks. Rank $35^2$ two-block plans by terminal score. Execute the first block of a cheapest surviving plan, observe and replan once. A hit requires distance below 16 pixels at any tick. Adaptive removal can act at both decisions. All comparisons share one checkpoint (Appendix~\ref{app:nav}).
+
+\paragraph{Imitating the pooled policy failed.}
+A ridge map trained to reproduce pooled forecast features without access to test-time groups raised full-menu hits from 11,000 to 11,002. Guaranteed first-path agreement with the original pooled policy fell from 16,324 to 16,318. Among 781 raw versus pooled disagreements it guaranteed pooled agreement on just one. Deleting the entire stationary class also changes the available physical options and falls outside the theorem.
+
+\paragraph{Calibrating instead.}
+Fit a linear map to true within-start cost differences. A second map adds a penalty of weight 34 for within-path variation. The planned target required fewer misses \emph{and} fewer possible changes than both calibration and distance. It failed. Against calibration the penalty reduced misses by 1.19 percentage points $[0.72,1.66]$ but increased possible changes by 0.30 $[0.10,0.50]$. These are simultaneous 95\% paired $t$ intervals over heads for four contrasts. They condition on these tasks and this checkpoint.
+
+\paragraph{Dependence on starts.}
+Even the penalty's worst case beat pooled calibration by 145 hits (485 rescues, 340 losses). On 24 new starts and 26,256 trials the advantage was 80 (583 rescues, 503 losses). Omitting one start gave ranges $[-11,205]$ and $[-94,164]$. The planned robustness test failed. Just 5 of 16 and 6 of 24 starts had positive differences. The actual full-menu gains of 210 and 187 were positive in all 12 heads on each panel and ranged over $[51,236]$ and $[17,236]$ after one-start omissions. See Figure~\ref{fig:starts} for each start.
+\begin{figure}[ht]
+\centering\includegraphics[width=.84\linewidth]{figures/starts.pdf}
+\caption{Worst penalty hits minus pooled calibration hits over 12 heads. Rows are door heights. Columns mark left and right starts at the wall or near the opening.}
+\label{fig:starts}
+\end{figure}
+

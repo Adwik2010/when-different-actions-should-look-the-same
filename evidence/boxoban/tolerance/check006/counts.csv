@@ -1,0 +1,5 @@
+tolerance,excluded,excluded_layouts,excluded_fits,labels,labels_layouts,labels_fits,already_safe,already_safe_layouts,already_safe_fits,joint,joint_layouts,joint_fits,labels_open,joint_open
+0.0001,144,43,22,19,11,13,18,11,13,19,11,13,45,45
+0.001,27,20,13,76,32,23,70,32,23,76,32,23,105,105
+0.01,0,0,0,203,48,23,153,46,23,203,48,23,5,5
+0.1,0,0,0,208,48,23,155,46,23,208,48,23,0,0

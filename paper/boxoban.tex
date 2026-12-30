@@ -1,0 +1,40 @@
+\section{A controlled conflict between labels and exact ties}
+\label{sec:box}
+In Boxoban \citep{guez}, four commands predict player and crate occupancy. Two or three commands can leave the board unchanged. A fixed decoder reads only the predicted image change near the player and has no command input. Perfect holds all give the same zero change and hence the same decoded label. Yet a model can encode different labels in errors that have \emph{equal cost} to every tested goal. We test this weaker consistency requirement.
+
+For the $m$ blocked commands, let $p_i$ be the forecasts, $\mu$ their mean and $V$ their mean squared distance to $\mu$. Replace them by $q_i=\mu+u_i$ with $\sum_i u_i=0$ and $\sum_i\norm{u_i}^2=mV$. Keep all moving forecasts fixed. The mean squared cost to any goal $g$ remains $h_g=\norm{\mu-g}^2+V$. Require $u_i$ to vanish on walls and sum to zero in each occupancy channel. This subspace $F$ contains differences of legal occupancy images on the same walls with fixed counts. It still permits fractional or negative occupancies and errors in the common mean.
+
+\paragraph{Three controls.}
+Keep a layout--fit pair only if the original blocked labels are correct and witnesses show (i) correct labels on $F$, (ii) exact cost ties on $F$, and (iii) both with the original decoder outputs when freed from $F$. All preserve $\mu,V$. We then seek both labels and exact ties on $F$ with one table of vectors for all reachable goals at shortest distances 2--8. A negative upper bound on the smallest label margin excludes a solution. A failed search leaves the case open (Appendix~\ref{app:cert}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Layout--fit counts. The three right columns partition those passing controls. At RMS cost spread $0.01$, label witnesses exist in \textbf{203/208} and \textbf{130/131} of the respective exact exclusions.}
+\label{tab:box}
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & All & Controlled & Excluded & Compatible & Unresolved\\
+\midrule
+128 layouts, 24 fits & 3,072 & 2,260 & 208 & 1,077 & 975\\
+128 new layouts, 12 new fits & 1,536 & 1,130 & 131 & 513 & 486\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Can the decision survive?}
+Table~\ref{tab:box} counts verified constructions and exclusions. Conditional on the 131 replication exclusions, spanning 55 layouts and 12 fits, let $b_g$ be the cheapest moving cost. For nonzero gaps the pooled winner survives every removal with strict separation exactly when
+\begin{equation}
+ \min_{i,g}\frac{\norm{q_i-g}^2-b_g}{h_g-b_g}>0 .
+ \label{eq:gap}
+\end{equation}
+Every hold can be the sole survivor of its class. Checking all such inequalities is therefore necessary and sufficient. All 131 admitted correct labels and stable pooled choices over 48,380 queries. Only 27 could preserve the raw policy on every query. In the other 104 the raw and pooled winners differed somewhere, so Theorem~1 rules it out. A separate search retained at least half of each original gap in all 131.
+
+\paragraph{How exact is the conflict?}
+RMS spread averages $(\norm{q_i-g}^2-h_g)^2$ over commands and goals before taking the square root. At $0.001$ we excluded 22 replication cases, found 46 label solutions and left 63 open. At $0.01$ only one label case remained open. Requiring stable pooled decisions too gave 127 witnesses and four open cases. The spread is in squared occupancy units and can hide larger individual errors.
+
+\paragraph{One case, two commands, 345 goals.}
+For the first replication exclusion in the released sweep, a label-only construction on $F$ had minimum decoder margin $0.276$. Under exact ties the best possible margin was bounded above by $-0.030$. Allowing RMS spread $0.00183$ yielded a table with margin above $0.001$ and every winner intact. Thus an exact conflict can coexist with a close approximation even on hundreds of goals.
+
+Across all 131 exclusions, the first physical choices of the raw and pooled policies differed on 4,662 of 48,380 queries (9.64\%). In the 513 compatible cases they differed on 14,183 of 90,181 (15.73\%). The groups have different layout and goal mixes. Exact exclusion alone gives little guidance about which decisions will change.
+
+
