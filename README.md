@@ -4,8 +4,6 @@
 
 Two commands leave a robot still, at predicted costs 1 and 7. Moving costs 3. Delete the cheaper hold and the robot moves, even though it can still stay put. This study asks when such changes matter to task success.
 
-**Research status**  
-This is an AI-led research record. It has never been submitted to ICLR or UniWorld. The anonymous ICLR 2027 template automatically prints review text. That text has no bearing on the status of this work. See the disclosure on page 9 and the [UniWorld authorship requirement](https://uniworld-ai.github.io/). This public repository identifies its owner. The manuscript omits identifying author information.
 
 ## Findings
 
